@@ -39,10 +39,11 @@ only (no fallback).
 
 ### Model Warmup
 
-On initialization, the client warms up models in a background daemon thread.
-Warmup sends a minimal `"Hi"` prompt to load the model into memory,
-eliminating cold-start latency for the first real request. The warmup can
-be synchronous (blocking) or asynchronous (non-blocking).
+On initialization, the client warms up the general model (`phi4-mini`) in a
+background daemon thread. Warmup sends a minimal `"Hi"` prompt to load the
+model into memory, eliminating cold-start latency for the first real request.
+The warmup can be synchronous (blocking) or asynchronous (non-blocking).
+Other models (e.g. `deepseek-ocr`) are not pre-warmed and are loaded on demand.
 
 ### Inference Parameters
 
@@ -108,10 +109,12 @@ when the dependency is missing.
 
 ## Batch Analysis
 
-`BatchAnalyzer` ([@batch-analyzer]) processes 2-100 files in a single request.
-Each file is extracted and analyzed independently; failed files are recorded
-with errors. A consolidated summary across all files is generated at the end.
-Temp files are cleaned up in a `finally` block.
+`BatchAnalyzer` ([@batch-analyzer]) prepares the consolidated summary for
+batch analysis. The `/api/analyze/batch` endpoint validates 2-100 files,
+extracts and analyzes each file independently, records failed files with
+errors, and cleans up temp files in a `finally` block. The analyzer then
+builds a cross-document summary (summary, key points, anomalies, insights,
+trends, or comparative) from the individual analyses.
 
 ## Related
 

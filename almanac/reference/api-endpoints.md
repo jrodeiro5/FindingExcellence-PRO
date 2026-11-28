@@ -117,6 +117,12 @@ History is stored in `.cache/search_history.db`. Maximum 20 entries. Each
 entry tracks keywords, folders, date range, case sensitivity, extensions,
 search count, and timestamps.
 
+> **Broken endpoint:** `POST /api/search/history` reads `request.case_sensitive`
+> and `request.supported_extensions`, neither of which exists on
+> `FileSearchRequest`. The endpoint always raises `AttributeError` internally
+> and returns `{"success": false, "error": ...}`. Only the GET/DELETE
+> endpoints work.
+
 ## Document Analysis
 
 ```

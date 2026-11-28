@@ -24,21 +24,23 @@ backend and communicates over HTTP for AI features.
 
 ## Architecture
 
-The frontend has two execution paths for file search:
+The frontend has one execution path for file search:
 
 1. **Local file search** — runs entirely within the desktop process via
    `frontend_desktop/core/file_search.py`. No backend required. This path
    uses `os.scandir()` with regex keyword matching and SQLite caching,
-   importing the same `OptimizedFileSearch` from the backend.
-2. **Backend-assisted search** — when the backend is running, the desktop
-   can use the backend's search endpoints for features like natural language
-   search.
+   importing the same `OptimizedFileSearch` from the backend. The backend's
+   search endpoints (filename, content, natural-language) are **not** called
+   by the desktop; natural-language search is backend-only.
 
-   The backend itself is described in [Backend Server](backend). [Search Subsystem](search)
-   documents the search internals the desktop calls.
+The frontend uses the backend only for AI features: document analysis
+(`analyze_file`, `analyze_batch`) and a startup health check. The backend
+itself is described in [Backend Server](backend). [Search Subsystem](search)
+documents the search internals the desktop calls.
 
 The frontend checks backend health on startup via `BackendClient.health_check()`
-and degrades gracefully if the backend is offline.
+and degrades gracefully if the backend is offline — file search still works
+without it.
 
 ## UI Structure
 
@@ -66,9 +68,9 @@ treeview results panel ([@treeview-results]) exposes an export button and a
 format menu; CSV export is built in, while Excel export requires the `openpyxl`
 optional dependency and falls back to CSV when it is not installed. Export
 writes the filtered results when a quick filter is active, otherwise all
-results, to a timestamped file. The backend `ExportManager` ([@export-manager])
-provides `export_filename_results()` and `export_content_results()` helpers
-that the UI calls.
+results, to a timestamped file. The UI writes the file itself (`csv` /
+`openpyxl`); the backend `ExportManager` ([@export-manager]) exists but is
+dead code — nothing calls it.
 
 ## Threading Model
 
@@ -80,7 +82,7 @@ causes crashes.
 
 Three thread types exist:
 
-- `self.search_thread` — filename search (local or backend-assisted).
+- `self.search_thread` — local filename search.
 - `self.analysis_thread` — AI document analysis.
 - `self.organizer_thread` — file organization operations.
 
@@ -88,30 +90,39 @@ Each thread sets `self.cancel_event` to support cancellation.
 
 ## API Client
 
-`BackendClient` ([@api-client]) wraps `requests.Session` and provides typed
-methods for all backend endpoints:
+`BackendClient` ([@api-client]) wraps `requests.Session`. Only three methods
+are actually called by the UI:
 
-- `health_check()` — verifies backend is reachable.
-- `search_files_async()` — starts async filename search, returns `search_id`.
-- `get_search_progress()` — polls search progress by ID.
+- `health_check()` — verifies backend is reachable (used on startup and
+  before analysis).
 - `analyze_file()` — uploads and analyzes a single file (180s timeout).
 - `analyze_batch()` — uploads and analyzes 2-100 files (360s timeout).
-- `ocr_from_image()` — extracts text from images via vision models.
-- Search history CRUD: `get_search_history()`, `rerun_search()`,
-  `delete_search_history()`. These map to the endpoints documented in
-  [API Endpoints](../reference/api-endpoints).
 
-Error responses from the backend include `error_code` fields that the client
-maps to user-friendly messages.
+The remaining methods are dead code — defined but never called by the UI, and
+some call endpoints the backend does not implement:
+
+- `search_files_async()` / `get_search_progress()` — call
+  `/api/search/filename/async` and `/api/search/progress/{id}`, which do not
+  exist in the backend.
+- `ocr_from_image()`, `get_search_history()`, `rerun_search()`,
+  `delete_search_history()`, `add_to_search_history()` — unused by the UI.
+
+Error responses from the backend include `detail` fields; the client's
+`_parse_error_response()` maps `error_code` fields to user-friendly messages,
+but the backend does not currently return `error_code` — it returns `detail`
+via `HTTPException`.
 
 ## Entry Point
 
 `frontend_desktop/main.py` ([@frontend-main]) is the desktop entry point.
 It loads `.env` via `python-dotenv`, creates the `ExcelFinderApp`, and calls
-`mainloop()`. Import errors exit with a helpful message directing the user
-to run the setup script.
+`mainloop()`. Import errors exit with a message directing the user to install
+dependencies (`pip install -r requirements.txt`).
 
 ## Configuration
 
-The frontend reads `OLLAMA_HOST` and `BACKEND_PORT` from `.env` (when present)
-to locate the backend. The default backend URL is `http://localhost:8000`.
+The frontend hardcodes `http://localhost:8000` in `main_window.py` and
+`BackendClient`'s default. It loads `.env` via `python-dotenv` but reads no
+environment variables from it — `OLLAMA_HOST` and `BACKEND_PORT` are ignored
+by the desktop (the backend binds to port 8000 hardcoded in
+`backend/main.py`).

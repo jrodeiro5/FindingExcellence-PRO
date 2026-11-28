@@ -27,17 +27,20 @@ running both the backend and desktop frontend.
 
 ## One-Time Setup
 
-Clone and run the setup script ([@readme]):
+Clone the repository ([@readme]) and create the environment yourself:
 
 ```cmd
 git clone https://github.com/jrodeiro5/FindingExcellence-PRO.git
 cd FindingExcellence-PRO
-uv-setup.bat
+uv venv .venv
+.venv\Scripts\activate.bat
+uv pip install -e .
 ```
 
-The `uv-setup.bat` script creates a virtual environment and installs core
-dependencies from `pyproject.toml` ([@pyproject]). Optional features install
-separately:
+The `uv-setup.bat` script referenced in the README and CLAUDE.md is **not
+present in the repository** — it is git-ignored (`.gitignore`) and intentionally
+local-only. `start.bat` checks for `.venv` and tells you to install dependencies
+if it is missing. Optional features install separately:
 
 ```cmd
 uv pip install -e .[privacy]      # PII detection/masking (Presidio)
@@ -82,34 +85,32 @@ Copy `.env.example` ([@env-example]) to `.env` and customize:
 
 ```env
 OLLAMA_HOST=http://localhost:11434
-OLLAMA_MODEL=qwen3:4b
-OLLAMA_VISION_MODEL=deepseek-ocr
-OLLAMA_FAST_MODEL=deepseek-r1:1.5b
-OLLAMA_TEMPERATURE=0.3
-OLLAMA_MAX_TOKENS=2000
-OLLAMA_CONTEXT_SIZE=2048
-OLLAMA_TIMEOUT=120
+OLLAMA_TEMPERATURE=0.2
+OLLAMA_MAX_TOKENS=256
+OLLAMA_CONTEXT_SIZE=512
 OLLAMA_KEEP_ALIVE=-1
 
 DEFAULT_SEARCH_FOLDERS=C:\Users\YourName\Desktop,C:\Users\YourName\Downloads
-MAX_WORKERS=4
-BACKEND_PORT=8000
-LOG_LEVEL=INFO
-LOG_FILE=finding_excellence.log
 ```
 
-Key variables:
+Only these variables are actually read by the code (everything else in
+`.env.example` — `OLLAMA_MODEL`, `OLLAMA_VISION_MODEL`, `OLLAMA_FAST_MODEL`,
+`OLLAMA_TIMEOUT`, `OLLAMA_GPU_LAYERS`, `OLLAMA_NUM_THREADS`, `MAX_WORKERS`,
+`BACKEND_PORT`, `LOG_LEVEL`, `LOG_FILE` — is ignored):
 
+- `OLLAMA_HOST` — Ollama instance URL (default `http://localhost:11434`).
+- `OLLAMA_TEMPERATURE` — sampling temperature (code default `0.2`).
+- `OLLAMA_MAX_TOKENS` — max completion tokens (code default `256`).
+- `OLLAMA_CONTEXT_SIZE` — context window size (code default `512`).
 - `OLLAMA_KEEP_ALIVE` — `-1` keeps model loaded forever, `0` unloads
-  immediately, `"5m"` keeps for 5 minutes.
-- `OLLAMA_CONTEXT_SIZE` — context window size sent to Ollama (code default
-  `512`; `.env.example` sets `2048`).
-- `OLLAMA_MAX_TOKENS` — max completion tokens (code default `256`;
-  `.env.example` sets `2000`).
-- `OLLAMA_TIMEOUT` — per-request timeout in seconds (`120`).
-- `BACKEND_PORT` — FastAPI listens here. Default: `8000`.
+  immediately, `"5m"` keeps for 5 minutes (code default `"5m"`).
 - `DEFAULT_SEARCH_FOLDERS` — comma-separated list of default search
-  directories.
+  directories, read by the frontend search panel.
+
+The backend binds to `127.0.0.1:8000` hardcoded in `backend/main.py`; the
+frontend hardcodes `http://localhost:8000`. Log file path and level are
+hardcoded in `backend/utils/logging_setup.py` (`finding_excellence.log`,
+`INFO`).
 
 Never commit `.env` — it contains local paths and is machine-specific.
 
@@ -168,7 +169,7 @@ type finding_excellence.log   # Check logs
 
 - Ensure backend started first.
 - Check http://localhost:8000/health.
-- Verify `BACKEND_PORT=8000` in `.env`.
+- The frontend hardcodes port 8000, so there is no `BACKEND_PORT` to verify.
 
 **Ollama connection issues:**
 

@@ -15,8 +15,9 @@ sources:
 # Search Subsystem
 
 The search subsystem provides three search modes: filename search, content
-search, and natural language search. All modes support cancellation and
-progress reporting.
+search, and natural language search. Filename and content search support
+cancellation; natural-language search is a single blocking LLM call with no
+cancellation or progress reporting.
 
 ## Filename Search
 
@@ -41,14 +42,18 @@ far.
 
 ### Progress Reporting
 
-`SearchProgress` ([@search-progress]) tracks the state of ongoing searches,
-including directories scanned, files found, current directory, and elapsed
-time. The frontend polls this state to display real-time progress. Callbacks
-(`status_callback`, `result_callback`) are invoked during search:
+The frontend displays progress through callbacks invoked during search, not
+through polling:
 
 - `status_callback` reports folder progress and running result counts.
 - `result_callback` is called for each matching file (enables progressive
   UI updates).
+
+`SearchProgress` ([@search-progress]) tracks the state of ongoing searches
+(directories scanned, files found, current directory, elapsed time), but it
+is dead code: nothing imports `SearchProgressTracker`, and the async
+progress endpoint the desktop client calls (`/api/search/progress/{id}`) does
+not exist in the backend.
 
 ### Caching
 
@@ -81,9 +86,10 @@ serving cached results.
 
 `ContentSearch` ([@content-search]) searches text within file contents using
 a `ThreadPoolExecutor`. It processes files concurrently with configurable
-worker count (default: `cpu_count // 2`). Each file is processed by
-`ExcelProcessor.search_content()` for Excel files or `PDFProcessor.search_content()`
-for PDFs.
+worker count (default: `max(1, cpu_count // 2)`). Every file is processed by
+`ExcelProcessor.search_content()`; PDF content search is a separate branch in
+the `/api/search/content` endpoint (`search_type == "pdf"`) that calls
+`PDFProcessor.search_content()` directly.
 
 The executor supports cancellation via `cancel_event` and proper shutdown
 with `cancel_futures=True` (Python 3.9+).
