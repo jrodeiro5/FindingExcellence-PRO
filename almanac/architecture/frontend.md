@@ -104,8 +104,10 @@ some call endpoints the backend does not implement:
 - `search_files_async()` / `get_search_progress()` — call
   `/api/search/filename/async` and `/api/search/progress/{id}`, which do not
   exist in the backend.
-- `ocr_from_image()`, `get_search_history()`, `rerun_search()`,
-  `delete_search_history()`, `add_to_search_history()` — unused by the UI.
+- `get_search_history()`, `rerun_search()`, `delete_search_history()`,
+  `add_to_search_history()` — unused by the UI.
+- `upload_and_analyze()` — legacy wrapper that redirects to `analyze_file()`;
+  unused by the UI.
 
 Error responses from the backend include `detail` fields; the client's
 `_parse_error_response()` maps `error_code` fields to user-friendly messages,
@@ -122,7 +124,7 @@ dependencies (`pip install -r requirements.txt`).
 ## Configuration
 
 The frontend hardcodes `http://localhost:8000` in `main_window.py` and
-`BackendClient`'s default. It loads `.env` via `python-dotenv` but reads no
-environment variables from it — `OLLAMA_HOST` and `BACKEND_PORT` are ignored
-by the desktop (the backend binds to port 8000 hardcoded in
-`backend/main.py`).
+`BackendClient`'s default. It loads `.env` via `python-dotenv` and reads
+`DEFAULT_SEARCH_FOLDERS` (and `USERNAME` for the fallback Desktop/Downloads
+paths) in the search panel. `OLLAMA_HOST` and `BACKEND_PORT` are ignored by
+the desktop (the backend binds to port 8000 hardcoded in `backend/main.py`).

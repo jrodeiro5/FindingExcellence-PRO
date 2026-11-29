@@ -8,9 +8,9 @@ sources:
 
 # API Endpoints
 
-All endpoints are under the `/api/` prefix. The backend runs on
-`127.0.0.1:8000` by default. Interactive API docs are available at
-`http://localhost:8000/docs`.
+The search and AI endpoints are under the `/api/` prefix; `/health` and `/`
+are served at the root. The backend runs on `127.0.0.1:8000` by default.
+Interactive API docs are available at `http://localhost:8000/docs`.
 
 The backend defines all endpoints in `backend/main.py` ([@main-py]) using
 FastAPI route decorators; the request lifecycle and process ownership
