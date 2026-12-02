@@ -35,7 +35,8 @@ The frontend has one execution path for file search:
 
 The frontend uses the backend only for AI features: document analysis
 (`analyze_file`, `analyze_batch`) and a startup health check. The backend
-itself is described in [Backend Server](backend). [Search Subsystem](search)
+itself is described in [Backend Server](backend), the AI features it calls
+are documented in [AI Integration](ai-integration), and [Search Subsystem](search)
 documents the search internals the desktop calls.
 
 The frontend checks backend health on startup via `BackendClient.health_check()`

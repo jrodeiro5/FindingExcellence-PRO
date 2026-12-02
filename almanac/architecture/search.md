@@ -17,7 +17,9 @@ sources:
 The search subsystem provides three search modes: filename search, content
 search, and natural language search. Filename and content search support
 cancellation; natural-language search is a single blocking LLM call with no
-cancellation or progress reporting.
+cancellation or progress reporting. The desktop frontend ([Frontend Desktop](frontend))
+is the primary consumer of filename search; the backend exposes the same
+machinery over HTTP.
 
 ## Filename Search
 

@@ -14,7 +14,9 @@ Interactive API docs are available at `http://localhost:8000/docs`.
 
 The backend defines all endpoints in `backend/main.py` ([@main-py]) using
 FastAPI route decorators; the request lifecycle and process ownership
-behind them are covered in [Backend Server](../architecture/backend). The desktop
+behind them are covered in [Backend Server](../architecture/backend). The search
+endpoints are backed by [Search Subsystem](../architecture/search) and the AI
+endpoints by [AI Integration](../architecture/ai-integration). The desktop
 frontend communicates through
 `frontend_desktop/api_client.py` ([@api-client]), which wraps `requests` with
 timeout handling and user-friendly error mapping.

@@ -20,7 +20,7 @@ interface:
   long-lived process.
 - The **frontend** ([Frontend Desktop](frontend)) is a CustomTkinter desktop
   app. It talks to the backend through `frontend_desktop/api_client.py` for AI
-  features and natural-language search, but can also run filename search
+  features (document analysis and a health check), and runs filename search
   locally without the backend.
 
 The backend exposes two subsystems:
@@ -40,3 +40,4 @@ caching is local SQLite, and no external API calls are made.
 1. [Backend Server](backend) — the core process and request flow.
 2. [Search Subsystem](search) and [AI Integration](ai-integration) — the two
    subsystems the backend hosts.
+3. [Frontend Desktop](frontend) — the desktop app that consumes them.
