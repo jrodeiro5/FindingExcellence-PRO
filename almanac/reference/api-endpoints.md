@@ -19,7 +19,9 @@ endpoints are backed by [Search Subsystem](../architecture/search) and the AI
 endpoints by [AI Integration](../architecture/ai-integration). The desktop
 frontend communicates through
 `frontend_desktop/api_client.py` ([@api-client]), which wraps `requests` with
-timeout handling and user-friendly error mapping.
+timeout handling. Its error-mapping layer is unused today: the backend returns
+`detail` via `HTTPException`, never `error_code`, so the client falls back to
+the raw message.
 
 ## Health
 
@@ -204,5 +206,6 @@ The backend returns `HTTPException` with status codes:
 | 503 | Service unavailable (AI not running) |
 
 Error responses include a `detail` field with a human-readable message.
-The frontend client ([@api-client]) maps `error_code` fields from the
-backend to user-friendly messages.
+The frontend client ([@api-client]) attempts to map `error_code` fields to
+user-friendly messages, but the backend never returns `error_code` — it returns
+`detail` — so the client currently shows the raw message.

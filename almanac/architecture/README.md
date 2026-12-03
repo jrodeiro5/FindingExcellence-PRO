@@ -41,3 +41,5 @@ caching is local SQLite, and no external API calls are made.
 2. [Search Subsystem](search) and [AI Integration](ai-integration) — the two
    subsystems the backend hosts.
 3. [Frontend Desktop](frontend) — the desktop app that consumes them.
+
+For exact request and response contracts, see [API Endpoints](../reference/api-endpoints).
