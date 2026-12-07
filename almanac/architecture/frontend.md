@@ -13,6 +13,7 @@ sources:
   - {id: treeview-results, type: file, path: frontend_desktop/ui/treeview_results.py}
   - {id: interactive-results, type: file, path: frontend_desktop/ui/interactive_results.py}
   - {id: organizer-panel, type: file, path: frontend_desktop/ui/organizer_panel.py}
+  - {id: file-organizer, type: file, path: backend/core/file_organizer.py}
   - {id: analysis-results-panel, type: file, path: frontend_desktop/ui/analysis_results_panel.py}
 ---
 
@@ -32,6 +33,8 @@ The frontend has one execution path for file search:
    importing the same `OptimizedFileSearch` from the backend. The backend's
    search endpoints (filename, content, natural-language) are **not** called
    by the desktop; natural-language search is backend-only.
+
+The file organizer also runs entirely locally (see the File Organizer section below).
 
 The frontend uses the backend only for AI features: document analysis
 (`analyze_file`, `analyze_batch`) and a startup health check. The backend
@@ -62,6 +65,38 @@ with a tabbed interface:
 The window is 900x700 pixels with an Ayesa branding header. The color scheme
 and fonts come from `branding.COLORS` and `branding.FONTS` ([@branding]).
 
+## File Organizer
+
+The File Organizer tab ([@organizer-panel]) organizes a folder of files into
+thematic groups using content-based clustering. It runs entirely in the desktop
+process — `main_window.py` calls `backend/core/file_organizer.py`
+([@file-organizer]) directly, with no backend HTTP call.
+
+The flow:
+
+1. `discover_files()` — scans the folder's first level (non-recursive) for
+   supported extensions: `.pdf`, `.xlsx`, `.xls`, `.xlsm`, `.docx`, `.txt`,
+   `.csv`, `.md`. Media, archives, and PowerPoint files are skipped.
+2. `extract_all_texts()` — extracts text via `FileTextExtractor` (PDF, Excel,
+   Word, and plain text). Files with fewer than 50 characters of extracted
+   text are recorded as errors.
+3. `cluster_files()` — TF-IDF vectorization (max 500 features, language-specific
+   stopwords, `min_df` 1 or 2 depending on corpus size), TruncatedSVD
+   dimensionality reduction (max 50 components), then KMeans clustering
+   (`random_state=42`). The cluster count is clamped to 2–20 and reduced to
+   the number of usable files when fewer files than clusters exist.
+4. `get_results()` — returns one dict per file with `filename`, `original_path`,
+   `cluster_id`, `cluster_name`, and `top_terms`. Files that failed extraction
+   get `cluster_id` -1 and the name `_sin_clasificar`. Cluster names come from
+   the top 3 average-TF-IDF terms per cluster, with stopwords, numeric-only,
+   and short terms filtered out.
+
+The organizer supports Spanish and English stopwords (`language` parameter,
+default `spanish`). Results display through the same `TreeviewResultsPanel`
+as search results (`result_type="organizer"`). The clustering step is
+CPU-bound and runs in `self.organizer_thread`; like the analysis thread it
+has no cancellation support.
+
 ## Export Results
 
 Search results can be exported to CSV or Excel from the results UI. The
@@ -87,7 +122,7 @@ Three thread types exist:
 - `self.analysis_thread` — AI document analysis.
 - `self.organizer_thread` — file organization operations.
 
-Each thread sets `self.cancel_event` to support cancellation.
+Only the search thread uses `self.cancel_event` (shared with the local `FileSearch` instance) to support cancellation; the analysis and organizer threads run without cancellation.
 
 ## API Client
 

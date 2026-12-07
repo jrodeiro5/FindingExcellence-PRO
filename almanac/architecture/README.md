@@ -21,7 +21,7 @@ interface:
 - The **frontend** ([Frontend Desktop](frontend)) is a CustomTkinter desktop
   app. It talks to the backend through `frontend_desktop/api_client.py` for AI
   features (document analysis and a health check), and runs filename search
-  locally without the backend.
+  and the file organizer locally without the backend.
 
 The backend exposes two subsystems:
 

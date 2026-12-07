@@ -198,10 +198,8 @@ The backend returns `HTTPException` with status codes:
 
 | Code | Meaning |
 |------|---------|
-| 400 | Bad request (unsupported type, empty extraction) |
-| 403 | Forbidden |
-| 409 | Conflict |
-| 422 | Validation error |
+| 400 | Bad request (unsupported type, empty extraction, batch size) |
+| 422 | Validation error (FastAPI request-body validation) |
 | 500 | Internal server error |
 | 503 | Service unavailable (AI not running) |
 
@@ -209,3 +207,8 @@ Error responses include a `detail` field with a human-readable message.
 The frontend client ([@api-client]) attempts to map `error_code` fields to
 user-friendly messages, but the backend never returns `error_code` — it returns
 `detail` — so the client currently shows the raw message.
+
+## Related
+
+The endpoints are configured and run via the [Setup Guide](../guides/setup);
+the request lifecycle is documented in [Backend Server](../architecture/backend).

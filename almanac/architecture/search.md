@@ -36,6 +36,11 @@ which simply re-exports the optimized class for backward compatibility.
 3. For each file, check: extension filter, keyword match, date range filter.
 4. Format modification time as `YYYY-MM-DD HH:MM:SS`.
 
+The module docstring and imports claim multi-threaded directory scanning
+(`ThreadPoolExecutor`, `as_completed`, `max_workers`), but neither is used —
+the scan is recursive and single-threaded. The dead imports are harmless but
+misleading.
+
 ### Cancellation
 
 A `threading.Event` (`cancel_event`) is checked at each directory scan and

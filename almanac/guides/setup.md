@@ -106,6 +106,9 @@ Only these variables are actually read by the code (everything else in
   immediately, `"5m"` keeps for 5 minutes (code default `"5m"`).
 - `DEFAULT_SEARCH_FOLDERS` — comma-separated list of default search
   directories, read by the frontend search panel.
+- `USERNAME` — read by the frontend search panel to build the fallback
+  Desktop/Downloads paths when `DEFAULT_SEARCH_FOLDERS` is unset. This is a
+  system environment variable, not a `.env` setting.
 
 The backend binds to `127.0.0.1:8000` hardcoded in `backend/main.py`; the
 frontend hardcodes `http://localhost:8000`. Log file path and level are
