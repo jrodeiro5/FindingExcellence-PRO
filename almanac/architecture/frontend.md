@@ -52,15 +52,18 @@ The main window ([@main-window]) is `ExcelFinderApp`, a `ctk.CTk` subclass
 with a tabbed interface:
 
 - **File Search tab** — `SearchPanel` ([@search-panel]) handles keyword entry,
-  folder selection, date range filters, and search/cancel buttons.
+  folder selection, date range and file-size filters, exclude keywords, file
+  type filters, and search/cancel buttons.
 - **AI Analysis tab** — `AnalysisPanel` ([@analysis-panel]) handles file upload,
   analysis type selection, and progress indication. Results display through
   `AnalysisResultsPanel` ([@analysis-results-panel]).
 - **File Organizer tab** — `OrganizerPanel` ([@organizer-panel]) for file
   organization tasks.
-- **Results** — `ResultsPanel` ([@results-panel]) and `TreeviewResultsPanel`
-  ([@treeview-results]) display search results. `InteractiveResultsPanel`
-  ([@interactive-results]) provides detailed view of individual results.
+- **Results** — `TreeviewResultsPanel` ([@treeview-results]) displays search
+  results (and is reused for organizer results). `ResultsPanel`
+  ([@results-panel]) is imported by `main_window.py` but never instantiated,
+  and `InteractiveResultsPanel` ([@interactive-results]) is never imported —
+  both are dead code kept in the tree.
 
 The window is 900x700 pixels with an Ayesa branding header. The color scheme
 and fonts come from `branding.COLORS` and `branding.FONTS` ([@branding]).
@@ -78,7 +81,7 @@ The flow:
    supported extensions: `.pdf`, `.xlsx`, `.xls`, `.xlsm`, `.docx`, `.txt`,
    `.csv`, `.md`. Media, archives, and PowerPoint files are skipped.
 2. `extract_all_texts()` — extracts text via `FileTextExtractor` (PDF, Excel,
-   Word, and plain text). Files with fewer than 50 characters of extracted
+   Word, and plain text). Files with at most 50 characters of extracted
    text are recorded as errors.
 3. `cluster_files()` — TF-IDF vectorization (max 500 features, language-specific
    stopwords, `min_df` 1 or 2 depending on corpus size), TruncatedSVD

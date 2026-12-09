@@ -123,8 +123,11 @@ supports CRUD operations: add, get, rerun, delete, and clear.
 
 ## Supported File Types
 
-Filename search matches Excel extensions only (`.xlsx`, `.xls`, `.xlsm`) — the
-endpoint filters out other types ([@filename-fallback]). Content search and AI
-analysis support:
+Filename search via the backend endpoint matches Excel extensions only
+(`.xlsx`, `.xls`, `.xlsm`) — the endpoint filters out other types and falls
+back to `.xlsx` ([@filename-fallback]). The desktop's local filename search
+is broader: the search panel offers All, Documents, Spreadsheets, Images,
+Archives, and Custom extension filters. Content search and AI analysis
+support:
 `.pdf`, `.xlsx`, `.xls`, `.xlsm`, `.csv`, `.txt`, `.docx`, `.pptx`, `.json`,
 `.md`, `.markdown`, `.mdown`, `.mkd`, `.mkdn`.
