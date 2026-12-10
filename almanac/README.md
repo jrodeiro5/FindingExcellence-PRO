@@ -22,5 +22,6 @@ This wiki documents the durable knowledge of FindingExcellence PRO: a privacy-fi
 - Working on the desktop UI? See [Frontend Desktop](architecture/frontend)
 - Need to run the app? See [Setup Guide](guides/setup)
 - Working with AI features? See [AI Integration](architecture/ai-integration)
+- Working on search? See [Search Subsystem](architecture/search)
 - Building API changes? See [Backend Architecture](architecture/backend) and [API Reference](reference/api-endpoints)
 - Why is this local-first? See [Local-First Privacy](decisions/local-first)

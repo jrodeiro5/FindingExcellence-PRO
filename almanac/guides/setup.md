@@ -153,7 +153,7 @@ stop.bat
 
 ## Verification
 
-- Backend API docs: http://localhost:8000/docs
+- Backend API docs: http://localhost:8000/docs (see [API Endpoints](../reference/api-endpoints) for the exact contracts)
 - Health check: http://localhost:8000/health
 - Backend log: `finding_excellence.log`
 - Desktop log: `finding_excellence_desktop.log`
