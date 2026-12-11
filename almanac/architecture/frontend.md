@@ -25,14 +25,13 @@ backend and communicates over HTTP for AI features.
 
 ## Architecture
 
-The frontend has one execution path for file search:
-
-1. **Local file search** — runs entirely within the desktop process via
-   `frontend_desktop/core/file_search.py`. No backend required. This path
-   uses `os.scandir()` with regex keyword matching and SQLite caching,
-   importing the same `OptimizedFileSearch` from the backend. The backend's
-   search endpoints (filename, content, natural-language) are **not** called
-   by the desktop; natural-language search is backend-only.
+The frontend has a single execution path for file search: **local file
+search**, which runs entirely within the desktop process via
+`frontend_desktop/core/file_search.py` with no backend required. This path
+uses `os.scandir()` with regex keyword matching and SQLite caching, importing
+the same `OptimizedFileSearch` from the backend. The backend's search
+endpoints (filename, content, natural-language) are **not** called by the
+desktop; natural-language search is backend-only.
 
 The file organizer also runs entirely locally (see the File Organizer section below).
 

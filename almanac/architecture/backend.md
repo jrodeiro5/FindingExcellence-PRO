@@ -40,7 +40,7 @@ All endpoints follow the same pattern:
 2. Call into a core service class.
 3. Return a JSON response or raise `HTTPException` on failure.
 
-The backend exposes two categories of endpoints:
+The backend exposes three categories of endpoints:
 
 - **Search endpoints** (`/api/search/*`) — filename search, content search,
   natural language search, and search history. These run entirely within the
@@ -49,6 +49,9 @@ The backend exposes two categories of endpoints:
   a running Ollama instance. They return `503` when AI is unavailable; the
   Ollama client, model warmup, and optional PII/NER/chunking services are
   covered in [AI Integration](ai-integration).
+- **Usage statistics** (`/api/usage/stats`) — returns aggregate token and
+  latency stats from the Ollama client. It is not covered by the search or AI
+  subsystems and is documented in [API Endpoints](../reference/api-endpoints).
 
 The exact request and response contracts for every endpoint are documented
 in [API Endpoints](../reference/api-endpoints).
@@ -78,5 +81,7 @@ The logging layer ([@logging-setup]) uses Loguru with:
 ## Configuration
 
 `ConfigManager` ([@config-manager]) loads and saves `finding_excellence_config.json`
-as a simple key-value store. The primary configuration comes from environment
-variables loaded via `python-dotenv` (see [Setup](../guides/setup)).
+as a simple key-value store, but it is not wired into any endpoint or the
+application lifecycle — it is only exercised by tests, so it is dead code in
+production. The primary configuration comes from environment variables loaded
+via `python-dotenv` (see [Setup](../guides/setup)).

@@ -30,7 +30,7 @@ Three models serve different purposes:
 | Model | Purpose | Size | Notes |
 |-------|---------|------|-------|
 | `phi4-mini` | General text analysis | ~2.5 GB | Fast CPU inference |
-| `qwen3:4b-instruct` | Fallback general model | ~4 GB | Used when phi4-mini fails |
+| `qwen3:4b-instruct` | Fallback general model | — | Used when phi4-mini fails |
 | `deepseek-ocr` | Vision/OCR | ~3 GB | 97% OCR accuracy |
 
 The client maintains fallback chains: general requests try `phi4-mini` first,
