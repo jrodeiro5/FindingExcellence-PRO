@@ -19,9 +19,7 @@ endpoints are backed by [Search Subsystem](../architecture/search) and the AI
 endpoints by [AI Integration](../architecture/ai-integration). The desktop
 frontend communicates through
 `frontend_desktop/api_client.py` ([@api-client]), which wraps `requests` with
-timeout handling. Its error-mapping layer is unused today: the backend returns
-`detail` via `HTTPException`, never `error_code`, so the client falls back to
-the raw message.
+timeout handling.
 
 ## Health
 

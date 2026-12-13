@@ -57,8 +57,10 @@ The exact request and response contracts for every endpoint are documented
 in [API Endpoints](../reference/api-endpoints).
 
 The frontend desktop application communicates with the backend through
-`frontend_desktop/api_client.py`, which wraps `requests` with timeout handling
-and user-friendly error messages.
+`frontend_desktop/api_client.py`, which wraps `requests` with timeout handling.
+Its error-mapping layer is unused today — the backend returns `detail` via
+`HTTPException`, never `error_code` — so the client falls back to the raw
+message (see [Frontend Desktop](frontend) for the full picture).
 
 ## Search and AI Details
 
