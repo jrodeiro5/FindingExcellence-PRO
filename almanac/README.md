@@ -20,6 +20,7 @@ This wiki documents the durable knowledge of FindingExcellence PRO: a privacy-fi
 
 - New to the codebase? Start with [Backend Server](architecture/backend)
 - Working on the desktop UI? See [Frontend Desktop](architecture/frontend)
+- Working on the file organizer? See [File Organizer](architecture/file-organizer)
 - Need to run the app? See [Setup Guide](guides/setup)
 - Working with AI features? See [AI Integration](architecture/ai-integration)
 - Working on search? See [Search Subsystem](architecture/search)
