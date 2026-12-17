@@ -416,7 +416,7 @@ class OllamaClient:
                         if item.get("type") == "image_url":
                             # Convert image URL to base64
                             image_url = item["image_url"]["url"]
-                            image_data = self._load_image_as_base64(image_url)
+                            image_data = self._image_base64(image_url)
                             processed_content.append(
                                 {
                                     "type": "image",
@@ -436,24 +436,15 @@ class OllamaClient:
 
         return processed
 
-    def _load_image_as_base64(self, image_source: str) -> str:
-        """Load image from URL or file path and convert to base64"""
-        try:
-            if image_source.startswith("http://") or image_source.startswith(
-                "https://"
-            ):
-                # Download from URL
-                response = self.session.get(image_source, timeout=10)
-                image_data = response.content
-            else:
-                # Load from file path
-                with open(image_source, "rb") as f:
-                    image_data = f.read()
+    @staticmethod
+    def _image_base64(image: str) -> str:
+        """Return the base64 of an image given as base64 or a data: URL.
 
-            return base64.b64encode(image_data).decode("utf-8")
-        except Exception as e:
-            logger.error(f"Failed to load image from {image_source}: {e}")
-            raise
+        Never opens paths or URLs: the value comes from the API caller.
+        """
+        data = image.split(",", 1)[1] if image.startswith("data:") else image
+        base64.b64decode(data, validate=True)
+        return data
 
     def get_usage_summary(self) -> Dict[str, Any]:
         """Get aggregated usage statistics

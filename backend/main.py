@@ -3,6 +3,7 @@ import logging
 import os
 from pathlib import Path
 from typing import List, Optional
+from uuid import uuid4
 
 from ai.ai_services import AISearchService
 from ai.batch_analyzer import BatchAnalyzer
@@ -19,8 +20,8 @@ from core.search_history import SearchHistory
 from core.text_handler import TextHandler
 from core.word_handler import WordHandler
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from utils.logging_setup import setup_logging
 
@@ -32,13 +33,18 @@ app = FastAPI(
     version="2.0.0"
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+@app.middleware("http")
+async def local_callers_only(request: Request, call_next):
+    """The API reads any file the user can, so web pages must not reach it.
+
+    The desktop app sends no Origin; /docs sends this server's own. Checking Host
+    too stops DNS rebinding.
+    """
+    host = request.headers.get("host", "")
+    origin = request.headers.get("origin")
+    if host.split(":")[0] not in ("localhost", "127.0.0.1") or origin not in (None, f"http://{host}"):
+        return JSONResponse({"detail": "Forbidden"}, status_code=403)
+    return await call_next(request)
 
 file_search = FileSearch()
 content_search = ContentSearch()
@@ -203,7 +209,8 @@ async def analyze_file(file: UploadFile = File(...), analysis_type: str = "summa
 
     try:
         # Save uploaded file temporarily
-        temp_path = Path(f"temp_uploads/{file.filename}")
+        # Never build the path from the client's filename: "../" would escape the folder
+        temp_path = Path("temp_uploads") / f"{uuid4().hex}{Path(file.filename).suffix}"
         temp_path.parent.mkdir(parents=True, exist_ok=True)
 
         contents = await file.read()
@@ -356,7 +363,8 @@ async def analyze_batch(files: List[UploadFile] = File(...), analysis_type: str 
         for idx, file in enumerate(files, 1):
             try:
                 # Save uploaded file temporarily
-                temp_path = Path(f"temp_uploads/{file.filename}")
+                # Never build the path from the client's filename: "../" would escape the folder
+                temp_path = Path("temp_uploads") / f"{uuid4().hex}{Path(file.filename).suffix}"
                 temp_path.parent.mkdir(parents=True, exist_ok=True)
                 temp_paths.append(temp_path)
 

@@ -174,7 +174,7 @@ class TestFastAPIEndpoints:
             from fastapi.testclient import TestClient
 
             from backend.main import app
-            client = TestClient(app)
+            client = TestClient(app, base_url="http://localhost:8000")
             response = client.get('/health')
             assert response.status_code == 200
         except ImportError:
