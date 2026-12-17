@@ -12,7 +12,7 @@ class TestAPIIntegration:
             from fastapi.testclient import TestClient
 
             from backend.main import app
-            return TestClient(app)
+            return TestClient(app, base_url="http://localhost:8000")
         except ImportError:
             pytest.skip('FastAPI not available')
 
