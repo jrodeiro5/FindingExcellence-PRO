@@ -197,7 +197,7 @@ Examples:
         Extract text/tables from image using vision models
 
         Args:
-            image_url: Local path of the image
+            image_url: Image as base64 or a data: URL
             extract_tables: Whether to extract as structured tables
 
         Returns:

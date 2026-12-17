@@ -40,3 +40,13 @@ def test_upload_name_cannot_escape(url, field, tmp_path, monkeypatch):
     assert ai.analyze_document.called
     assert victim.read_text() == "keep me"
     assert list((tmp_path / "temp_uploads").iterdir()) == []
+
+
+def test_ocr_takes_base64_only():
+    from backend.ai.ollama_client import OllamaClient
+
+    assert OllamaClient._image_base64("aGk=") == "aGk="
+    assert OllamaClient._image_base64("data:image/png;base64,aGk=") == "aGk="
+    for bad in ("/etc/passwd.", "C:\\x.png", "http://169.254.169.254/"):
+        with pytest.raises(ValueError):
+            OllamaClient._image_base64(bad)
