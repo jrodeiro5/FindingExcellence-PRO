@@ -437,18 +437,10 @@ class OllamaClient:
         return processed
 
     def _load_image_as_base64(self, image_source: str) -> str:
-        """Load image from URL or file path and convert to base64"""
+        """Load image from a local file path and convert to base64 (no URLs: SSRF)"""
         try:
-            if image_source.startswith("http://") or image_source.startswith(
-                "https://"
-            ):
-                # Download from URL
-                response = self.session.get(image_source, timeout=10)
-                image_data = response.content
-            else:
-                # Load from file path
-                with open(image_source, "rb") as f:
-                    image_data = f.read()
+            with open(image_source, "rb") as f:
+                image_data = f.read()
 
             return base64.b64encode(image_data).decode("utf-8")
         except Exception as e:
